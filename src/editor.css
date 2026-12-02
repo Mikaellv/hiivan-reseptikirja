@@ -1,0 +1,337 @@
+/* Recipe editor, flavour map and dialogs. Colours come from the tokens in base.css, so dark mode follows. */
+
+/* ---------- Ingredient input and hints ---------- */
+
+.ing-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 140px;
+}
+
+.ing-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.ing-hint--unknown {
+  color: var(--danger);
+  font-weight: 650;
+}
+
+.ing-hint .badge {
+  margin-left: 0;
+}
+
+.ed-text-help {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.ed-mode {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ed-mode .btn-small {
+  flex: 0 0 auto;
+}
+
+.ed-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ed-section-title {
+  margin: 0;
+}
+
+.ed-row-error {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* Edit rows keep their children inside the phone width. */
+.edit-row .ing-field,
+.edit-row__main .ing-field {
+  min-width: 0;
+}
+
+.edit-row__main .ing-field {
+  flex: 1 1 140px;
+}
+
+/* ---------- Hiiva suggestions and reason chips ---------- */
+
+.ed-suggest {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chip--reason {
+  white-space: normal;
+  height: auto;
+  min-height: 40px;
+  max-width: 100%;
+  padding: 8px 14px;
+  text-align: left;
+  line-height: 1.3;
+}
+
+.chip--reason small {
+  font-size: 13px;
+  font-weight: 450;
+  color: var(--muted);
+}
+
+.chip--reason.is-on small {
+  color: var(--accent-text);
+}
+
+.chips--tight {
+  gap: 6px;
+}
+
+/* ---------- Flavours page ---------- */
+
+.flav-chosen {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.flav-subhead {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--text-strong);
+  margin: 4px 0 0;
+}
+
+.flav-graph-card {
+  gap: 10px;
+}
+
+.flav-graph {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  touch-action: manipulation;
+}
+
+.flav-node {
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.flav-node:focus {
+  outline: none;
+}
+
+.flav-node:focus-visible circle {
+  stroke: var(--accent);
+  stroke-width: 10;
+}
+
+.flav-node circle {
+  stroke: var(--surface);
+  stroke-width: 3;
+}
+
+.flav-node.is-chosen circle {
+  stroke: var(--text-strong);
+  stroke-width: 10;
+}
+
+/* The invisible tap area around each node: no outline, whatever state the node is in. */
+.flav-node circle.flav-hit {
+  stroke: none;
+  stroke-width: 0;
+}
+
+.flav-label {
+  font-size: 30px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  fill: var(--text-strong);
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 8px;
+  stroke-linejoin: round;
+  pointer-events: none;
+  text-anchor: middle;
+}
+
+.flav-edge {
+  stroke: var(--muted);
+  pointer-events: none;
+}
+
+.flav-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.flav-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.flav-legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+.flav-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.flav-info h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.flav-info__list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* ---------- Dialogs ---------- */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(31, 20, 11, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+  animation: fade-in 0.2s ease both;
+}
+
+.modal {
+  width: 100%;
+  max-width: 460px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  background: var(--surface);
+  color: var(--text);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: pop-in 0.25s ease both;
+}
+
+.modal h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.modal__actions {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 10px;
+}
+
+.modal__actions .btn {
+  width: 100%;
+}
+
+@media (min-width: 420px) {
+  .modal__actions {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+
+  .modal__actions .btn {
+    width: auto;
+  }
+}
+
+.modal .field-row {
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 420px) {
+  .modal .field-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.dup-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dup-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.dup-list p {
+  margin: 0;
+}
+
+.dup-list .btn {
+  align-self: flex-start;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-backdrop,
+  .modal {
+    animation: none;
+  }
+}

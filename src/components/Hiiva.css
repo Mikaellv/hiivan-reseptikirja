@@ -1,0 +1,259 @@
+/* Hiiva: animated cat. Static rules come first so every mood looks right without motion.
+   All keyframes and animations sit inside the prefers-reduced-motion: no-preference block. */
+
+.hiiva {
+  display: block;
+  overflow: visible;
+}
+
+/* Parts that only some moods show. They are always rendered and hidden here. */
+.hiiva .dough,
+.hiiva .bubble,
+.hiiva .confetti,
+.hiiva .eye-happy,
+.hiiva .mouth-open {
+  opacity: 0;
+}
+
+.hiiva--thinking .dough,
+.hiiva--thinking .bubble,
+.hiiva--celebrating .confetti,
+.hiiva--celebrating .eye-happy,
+.hiiva--talking .mouth-open {
+  opacity: 1;
+}
+
+.hiiva--talking .mouth-smile {
+  opacity: 0;
+}
+
+.hiiva--celebrating .eyes-open,
+.hiiva--celebrating .eyelids {
+  opacity: 0;
+}
+
+/* Half-lidded resting eyes. Thinking closes them a little more. */
+.hiiva .eyelids {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  transform: scaleY(0.5);
+}
+
+.hiiva--thinking .eyelids {
+  transform: scaleY(0.7);
+}
+
+/* Confetti pieces rest at their burst positions when motion is off. */
+.hiiva .confetti-piece {
+  transform: translate(var(--dx), var(--dy));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Idle breathing, tail swish and ear twitch run in every mood except the icon. */
+  .hiiva:not(.hiiva--icon) .body {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: hiiva-breathe 4s ease-in-out infinite;
+  }
+
+  .hiiva:not(.hiiva--icon) .tail {
+    transform-box: fill-box;
+    transform-origin: 0% 100%;
+    animation: hiiva-tail 3s ease-in-out infinite;
+  }
+
+  .hiiva:not(.hiiva--icon) .ear-r {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: hiiva-ear 6s ease-in-out infinite;
+  }
+
+  .hiiva--idle .eyelids,
+  .hiiva--talking .eyelids {
+    animation: hiiva-blink 5s ease-in-out infinite;
+  }
+
+  /* Thinking: kneading paws, squishing dough, pulsing bubble dots. */
+  .hiiva--thinking .dough {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: hiiva-squish 1.2s ease-in-out infinite alternate;
+  }
+
+  .hiiva--thinking .paw {
+    transform-box: fill-box;
+    animation: hiiva-knead 0.6s ease-in-out infinite alternate;
+  }
+
+  .hiiva--thinking .paw-r {
+    animation-direction: alternate-reverse;
+  }
+
+  .hiiva--thinking .bubble-dot {
+    animation: hiiva-dot 1.2s ease-in-out infinite;
+  }
+
+  .hiiva--thinking .bubble-dot:nth-of-type(2) {
+    animation-delay: 0.2s;
+  }
+
+  .hiiva--thinking .bubble-dot:nth-of-type(3) {
+    animation-delay: 0.4s;
+  }
+
+  /* Talking: mouth opens and closes, whiskers wiggle. */
+  .hiiva--talking .mouth-open {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: hiiva-mouth 0.18s ease-in-out infinite alternate;
+  }
+
+  .hiiva--talking .whiskers {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: hiiva-whisker 0.5s ease-in-out infinite alternate;
+  }
+
+  /* Celebrating: hop, hat lifts, confetti bursts out. */
+  .hiiva--celebrating {
+    animation: hiiva-hop 1.2s ease-in-out infinite;
+  }
+
+  .hiiva--celebrating .hat {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: hiiva-hat 0.6s ease-in-out infinite alternate;
+  }
+
+  .hiiva--celebrating .confetti-piece {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: hiiva-confetti 1.8s ease-out infinite;
+    animation-delay: var(--delay);
+  }
+
+  @keyframes hiiva-breathe {
+    0%,
+    100% {
+      transform: scaleY(1);
+    }
+    50% {
+      transform: scaleY(1.02);
+    }
+  }
+
+  @keyframes hiiva-tail {
+    0%,
+    100% {
+      transform: rotate(-8deg);
+    }
+    50% {
+      transform: rotate(8deg);
+    }
+  }
+
+  @keyframes hiiva-ear {
+    0%,
+    88%,
+    100% {
+      transform: rotate(0deg);
+    }
+    91% {
+      transform: rotate(-12deg);
+    }
+    94% {
+      transform: rotate(4deg);
+    }
+  }
+
+  /* Blink: the lids fall from half-open (0.5) to fully closed (1) and back. */
+  @keyframes hiiva-blink {
+    0%,
+    92%,
+    100% {
+      transform: scaleY(0.5);
+    }
+    96% {
+      transform: scaleY(1);
+    }
+  }
+
+  @keyframes hiiva-squish {
+    from {
+      transform: scale(1, 1);
+    }
+    to {
+      transform: scale(1.05, 0.94);
+    }
+  }
+
+  @keyframes hiiva-knead {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-6px);
+    }
+  }
+
+  @keyframes hiiva-dot {
+    0%,
+    100% {
+      opacity: 0.25;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes hiiva-mouth {
+    from {
+      transform: scaleY(0.3);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  @keyframes hiiva-whisker {
+    from {
+      transform: rotate(-3deg);
+    }
+    to {
+      transform: rotate(3deg);
+    }
+  }
+
+  @keyframes hiiva-hop {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    40% {
+      transform: translateY(-12px);
+    }
+  }
+
+  @keyframes hiiva-hat {
+    from {
+      transform: translateY(0) rotate(-2deg);
+    }
+    to {
+      transform: translateY(-6px) rotate(6deg);
+    }
+  }
+
+  @keyframes hiiva-confetti {
+    0% {
+      transform: translate(0, 0) scale(0.4);
+      opacity: 0;
+    }
+    15% {
+      opacity: 1;
+    }
+    100% {
+      transform: translate(var(--dx), var(--dy)) rotate(200deg) scale(1);
+      opacity: 0;
+    }
+  }
+}
