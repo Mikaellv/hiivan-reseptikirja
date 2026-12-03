@@ -21,6 +21,20 @@
       This is the source file and does not work when opened directly.
       Open <b>Hiivan-reseptikirja.html</b> in the same folder instead.
     </p><!--/source-note--></div>
+    <div id="boot-note" style="font-family:sans-serif;padding:1.5rem;max-width:32rem;line-height:1.5;color:#3b2414">
+        <p><b>Hiivan reseptikirja</b> ladataan…</p>
+        <p>Jos tämä teksti jää näkyviin, puhelin avasi tiedoston esikatselussa, joka ei aja sovelluksia.
+          Avaa tiedosto selaimessa (Chrome tai Safari), esimerkiksi valikosta "Avaa sovelluksella".</p>
+        <p>If this text stays, the phone opened the file in a preview that does not run apps.
+          Open the file in a browser (Chrome or Safari), for example from "Open with".</p>
+        <pre id="boot-error" style="white-space:pre-wrap;color:#a00"></pre>
+    </div>
+    <script>
+      window.addEventListener("error", function (e) {
+        var box = document.getElementById("boot-error");
+        if (box) box.textContent += (e.message || "Virhe") + "\n";
+      });
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

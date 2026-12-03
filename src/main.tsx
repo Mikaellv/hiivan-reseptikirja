@@ -1,12 +1,22 @@
+import { useEffect } from "react";
 import ReactDOM from "react-dom/client";
 import "./base.css";
 import "./app.css";
 import App from "./App";
 import { StoreProvider } from "./lib/store";
 
+/** Takes away the "loading, or open in a browser" note once the app has drawn itself. */
+function BootDone() {
+  useEffect(() => {
+    document.getElementById("boot-note")?.remove();
+  }, []);
+  return null;
+}
+
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <StoreProvider>
     <App />
+    <BootDone />
   </StoreProvider>,
 );
 

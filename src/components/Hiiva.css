@@ -32,15 +32,15 @@
   opacity: 0;
 }
 
-/* Half-lidded resting eyes. Thinking closes them a little more. */
+/* Lids rest a little lowered for Muru's soft, slightly worried look. Thinking lowers them more. */
 .hiiva .eyelids {
   transform-box: fill-box;
   transform-origin: 50% 0%;
-  transform: scaleY(0.5);
+  transform: scaleY(0.25);
 }
 
 .hiiva--thinking .eyelids {
-  transform: scaleY(0.7);
+  transform: scaleY(0.5);
 }
 
 /* Confetti pieces rest at their burst positions when motion is off. */
@@ -166,12 +166,12 @@
     }
   }
 
-  /* Blink: the lids fall from half-open (0.5) to fully closed (1) and back. */
+  /* Blink: the lids fall from resting (0.25) to closed (1) and back. */
   @keyframes hiiva-blink {
     0%,
     92%,
     100% {
-      transform: scaleY(0.5);
+      transform: scaleY(0.25);
     }
     96% {
       transform: scaleY(1);

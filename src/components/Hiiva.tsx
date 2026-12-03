@@ -1,5 +1,5 @@
 import "./Hiiva.css";
-import type { CSSProperties } from "react";
+import { useId, type CSSProperties } from "react";
 
 export type HiivaMood = "idle" | "thinking" | "talking" | "celebrating";
 
@@ -8,22 +8,24 @@ export interface HiivaProps {
   size?: number;
 }
 
-// Palette and stroke. Outlines use OUTLINE at 3 units; small details use 2 to 2.5.
-const OUTLINE = "#5A3412";
-const ORANGE = "#E8892B";
-const STRIPE = "#C46A1C";
-const CREAM = "#FFE3C2";
-const APRON = "#FFF1DC";
-const PINK = "#E58A8A";
-const EAR_INNER = "#F3A7A0";
-const GREEN = "#7FAF5A";
-const PUPIL = "#1E1208";
+// Hiiva is a cartoon of Muru, a cream and white British Shorthair kitten, sitting and
+// facing the viewer, with a baker's hat. Drawn from photos: round face, wide-set ears,
+// white blaze up the forehead, white muzzle, chest and paws, big soft eyes.
+const OUTLINE = "#8A6646";
+const CREAM = "#EDCDA3";
+const CREAM_DARK = "#DDB384";
+const WHITE = "#FFF9F1";
+const WHITE_SHADE = "#F1E6D7";
+const EAR_INNER = "#F3B9AE";
+const NOSE = "#E99A97";
+const IRIS = "#BFA76A";
+const IRIS_RING = "#9C8450";
+const PUPIL = "#2A1E14";
+const WHISKER = "#C9B49A";
 const TOQUE = "#FFFDF8";
 const FLOUR = "#E3D2B4";
 const DOUGH = "#F6DDB0";
-const WHEAT = "#D9A441";
-const WHEAT_STEM = "#B7842E";
-const SW = 3;
+const SW = 2.5;
 
 const CONFETTI: { dx: number; dy: number; delay: number; color: string; shape: "dot" | "bar" }[] = [
   { dx: -70, dy: -30, delay: -0.2, color: "#F4C34D", shape: "dot" },
@@ -40,12 +42,12 @@ function Ears() {
   return (
     <g className="ears">
       <g className="ear ear-l">
-        <path d="M52 62 L44 24 L84 46 Z" fill={ORANGE} stroke={OUTLINE} strokeWidth={SW} strokeLinejoin="round" />
-        <path d="M58 56 L51 36 L74 49 Z" fill={EAR_INNER} />
+        <path d="M42 74 L38 26 Q39 18 47 21 L88 46 Z" fill={CREAM} stroke={OUTLINE} strokeWidth={SW} strokeLinejoin="round" />
+        <path d="M49 66 L46 33 L77 50 Z" fill={EAR_INNER} />
       </g>
       <g className="ear ear-r">
-        <path d="M148 62 L156 24 L116 46 Z" fill={ORANGE} stroke={OUTLINE} strokeWidth={SW} strokeLinejoin="round" />
-        <path d="M142 56 L149 36 L126 49 Z" fill={EAR_INNER} />
+        <path d="M158 74 L162 26 Q161 18 153 21 L112 46 Z" fill={CREAM} stroke={OUTLINE} strokeWidth={SW} strokeLinejoin="round" />
+        <path d="M151 66 L154 33 L123 50 Z" fill={EAR_INNER} />
       </g>
     </g>
   );
@@ -54,72 +56,79 @@ function Ears() {
 function Head() {
   return (
     <g className="head">
+      {/* Wide round British Shorthair face */}
       <path
-        d="M100 42 C150 42 162 74 160 100 C158 130 134 140 100 140 C66 140 42 130 40 100 C38 74 50 42 100 42 Z"
-        fill={ORANGE}
+        d="M100 36 C148 36 168 64 166 98 C164 130 138 144 100 144 C62 144 36 130 34 98 C32 64 52 36 100 36 Z"
+        fill={CREAM}
         stroke={OUTLINE}
         strokeWidth={SW}
         strokeLinejoin="round"
       />
-      {/* Tabby mark: three curved stripes on the forehead, two on each cheek */}
+      {/* Faint tabby marks on the forehead */}
       <path
-        d="M100 46 V60 M86 48 Q83 58 88 66 M114 48 Q117 58 112 66"
+        d="M84 44 Q81 54 85 62 M116 44 Q119 54 115 62"
         fill="none"
-        stroke={STRIPE}
-        strokeWidth={5}
-        strokeLinecap="round"
-      />
-      <path
-        d="M44 92 L56 95 M44 103 L56 103 M156 92 L144 95 M156 103 L144 103"
-        fill="none"
-        stroke={STRIPE}
+        stroke={CREAM_DARK}
         strokeWidth={3.5}
         strokeLinecap="round"
       />
+      {/* White blaze from the forehead down to a white muzzle and chin */}
       <path
-        d="M100 108 C114 108 122 116 117 125 C113 132 87 132 83 125 C78 116 86 108 100 108 Z"
-        fill={CREAM}
-        stroke={OUTLINE}
-        strokeWidth={2.5}
-        strokeLinejoin="round"
+        d="M100 46 C104 46 106 66 108 82 C120 90 134 102 132 118 C130 135 116 143 100 143 C84 143 70 135 68 118 C66 102 80 90 92 82 C94 66 96 46 100 46 Z"
+        fill={WHITE}
       />
-      <path d="M96 110 H104 L100 115 Z" fill={PINK} stroke={OUTLINE} strokeWidth={2} strokeLinejoin="round" />
+      <ellipse cx={100} cy={128} rx={16} ry={8} fill={WHITE_SHADE} />
+      <path d="M94 110 Q100 107 106 110 L100 117 Z" fill={NOSE} stroke={OUTLINE} strokeWidth={1.8} strokeLinejoin="round" />
     </g>
   );
 }
+
+const EYE_X = [74, 126];
+const EYE_Y = 94;
 
 function Eyes() {
   return (
     <g className="eyes">
       <g className="eyes-open">
-        {[78, 122].map((cx) => (
+        {EYE_X.map((cx) => (
           <g key={cx}>
-            <ellipse cx={cx} cy={86} rx={11} ry={10} fill={GREEN} stroke={OUTLINE} strokeWidth={SW} />
-            <ellipse cx={cx} cy={86} rx={2.8} ry={7} fill={PUPIL} />
-            <circle cx={cx + 3} cy={82} r={2.2} fill="#FFFFFF" />
+            <circle cx={cx} cy={EYE_Y} r={13} fill={IRIS} stroke={OUTLINE} strokeWidth={SW} />
+            <circle cx={cx} cy={EYE_Y} r={9.5} fill="none" stroke={IRIS_RING} strokeWidth={1.5} strokeOpacity={0.6} />
+            {/* Big kitten pupils, looking slightly down */}
+            <ellipse cx={cx} cy={EYE_Y + 2} rx={6} ry={8} fill={PUPIL} />
+            <circle cx={cx + 4} cy={EYE_Y - 3} r={3} fill="#FFFFFF" />
+            <circle cx={cx - 3.5} cy={EYE_Y + 6} r={1.4} fill="#FFFFFF" />
           </g>
         ))}
       </g>
-      <g className="eye-happy" fill="none" stroke={OUTLINE} strokeWidth={SW} strokeLinecap="round">
-        <path d="M68 90 Q78 78 88 90" />
-        <path d="M112 90 Q122 78 132 90" />
+      <g className="eye-happy" fill="none" stroke={OUTLINE} strokeWidth={SW + 0.5} strokeLinecap="round">
+        <path d="M63 98 Q74 85 85 98" />
+        <path d="M115 98 Q126 85 137 98" />
       </g>
     </g>
   );
 }
 
-// Each lid is a head-coloured block from y 72 to 96. The CSS scales it from its top edge:
-// 0.5 leaves the top half of the iris covered (smug), 1 covers the whole eye (blink).
-function Eyelids() {
+// Each lid is a face-coloured block above the eye with a sloping lower edge: higher at the
+// inner corner, lower at the outer one. Resting at 0.25 it gives Muru's soft, slightly
+// worried look; 1 closes the eye. The lids are clipped to the eyes so they never cover fur.
+function Eyelids({ clipId }: { clipId: string }) {
   return (
-    <g className="eyelids">
-      <g className="lid lid-l">
-        <path d="M62 72 H96 V96 H62 Z" fill={ORANGE} />
-        <path d="M67 96 H89" fill="none" stroke={OUTLINE} strokeWidth={SW} strokeLinecap="round" />
-      </g>
-      <g className="lid lid-r">
-        <path d="M104 72 H138 V96 H104 Z" fill={ORANGE} />
-        <path d="M111 96 H133" fill="none" stroke={OUTLINE} strokeWidth={SW} strokeLinecap="round" />
+    <g clipPath={`url(#${clipId})`}>
+      <clipPath id={clipId}>
+        {EYE_X.map((cx) => (
+          <circle key={cx} cx={cx} cy={EYE_Y} r={14.3} />
+        ))}
+      </clipPath>
+      <g className="eyelids">
+        <g className="lid lid-l">
+          <path d="M58 78 H92 V110 L58 124 Z" fill={CREAM} />
+          <path d="M58 124 L92 110" fill="none" stroke={OUTLINE} strokeWidth={4} strokeLinecap="round" />
+        </g>
+        <g className="lid lid-r">
+          <path d="M108 78 H142 V124 L108 110 Z" fill={CREAM} />
+          <path d="M108 110 L142 124" fill="none" stroke={OUTLINE} strokeWidth={4} strokeLinecap="round" />
+        </g>
       </g>
     </g>
   );
@@ -130,45 +139,45 @@ function Mouth() {
     <g className="mouth">
       <path
         className="mouth-smile"
-        d="M100 115 Q96 121 90 119 M100 115 Q104 121 110 119"
+        d="M100 117 V121 M100 121 Q96 125 92 123 M100 121 Q104 125 108 123"
         fill="none"
         stroke={OUTLINE}
-        strokeWidth={2.5}
+        strokeWidth={2}
         strokeLinecap="round"
       />
-      <ellipse className="mouth-open" cx={100} cy={124} rx={5.5} ry={4.5} fill="#7A2A1A" stroke={OUTLINE} strokeWidth={2} />
+      <ellipse className="mouth-open" cx={100} cy={126} rx={5} ry={4.2} fill="#8A3A2A" stroke={OUTLINE} strokeWidth={1.8} />
     </g>
   );
 }
 
 function Whiskers() {
   return (
-    <g className="whiskers" fill="none" stroke={OUTLINE} strokeWidth={2.5} strokeLinecap="round">
-      <path d="M80 114 L46 108 M80 120 L46 122 M120 114 L154 108 M120 120 L154 122" />
+    <g className="whiskers" fill="none" stroke={WHISKER} strokeWidth={1.6} strokeLinecap="round">
+      <path d="M82 116 L44 110 M82 121 L44 124 M118 116 L156 110 M118 121 L156 124" />
     </g>
   );
 }
 
-// Toque: drawn upright, then tilted as a whole.
+// Toque: narrow enough to sit between the ears, tilted a little.
 function Hat() {
   return (
     <g className="hat">
-      <g transform="rotate(-8 100 40)">
+      <g transform="rotate(-7 100 38)">
         <path
-          d="M68 34 C56 32 52 22 60 16 C60 6 76 4 82 10 C88 2 112 2 118 10 C124 4 140 6 140 16 C148 22 144 32 132 34 Z"
+          d="M76 32 C66 30 63 20 70 15 C70 6 83 3 88 9 C93 1 107 1 112 9 C117 3 130 6 130 15 C137 20 134 30 124 32 Z"
           fill={TOQUE}
           stroke={OUTLINE}
           strokeWidth={SW}
           strokeLinejoin="round"
         />
-        <rect x={66} y={32} width={68} height={16} rx={6} fill={TOQUE} stroke={OUTLINE} strokeWidth={SW} />
+        <rect x={74} y={30} width={52} height={14} rx={5} fill={TOQUE} stroke={OUTLINE} strokeWidth={SW} />
         <g fill={FLOUR}>
-          <circle cx={76} cy={22} r={2} />
-          <circle cx={92} cy={12} r={1.8} />
-          <circle cx={108} cy={16} r={2} />
-          <circle cx={124} cy={22} r={1.8} />
-          <circle cx={78} cy={42} r={1.6} />
-          <circle cx={122} cy={40} r={1.6} />
+          <circle cx={82} cy={20} r={1.8} />
+          <circle cx={96} cy={11} r={1.6} />
+          <circle cx={110} cy={15} r={1.8} />
+          <circle cx={121} cy={21} r={1.6} />
+          <circle cx={84} cy={39} r={1.4} />
+          <circle cx={117} cy={38} r={1.4} />
         </g>
       </g>
     </g>
@@ -177,13 +186,14 @@ function Hat() {
 
 // Head and face parts that the full figure and the app icon share.
 function HeadArt() {
+  const clipId = `hiiva-eyes-${useId().replace(/:/g, "")}`;
   return (
     <>
       <Ears />
       <Head />
       <Whiskers />
       <Eyes />
-      <Eyelids />
+      <Eyelids clipId={clipId} />
       <Mouth />
       <Hat />
     </>
@@ -201,78 +211,54 @@ export default function Hiiva({ mood, size = 160 }: HiivaProps) {
       aria-label="Leipuri Hiiva"
     >
       <g className="shadow">
-        <ellipse cx={100} cy={194} rx={60} ry={5} fill={OUTLINE} fillOpacity={0.15} />
+        <ellipse cx={100} cy={194} rx={62} ry={5} fill={OUTLINE} fillOpacity={0.18} />
       </g>
 
       <g className="tail">
         <path
-          d="M150 178 C180 186 192 170 186 150 C182 136 170 138 172 150 C174 158 164 162 150 160 Z"
-          fill={ORANGE}
+          d="M146 184 C178 190 194 172 188 148 C184 134 171 136 173 148 C176 162 166 170 148 170 Z"
+          fill={CREAM}
           stroke={OUTLINE}
           strokeWidth={SW}
           strokeLinejoin="round"
         />
-        <path d="M186 166 C182 168 178 166 176 162" fill="none" stroke={STRIPE} strokeWidth={4} strokeLinecap="round" />
+        <path d="M186 160 Q180 162 176 158 M182 175 Q176 174 174 169" fill="none" stroke={CREAM_DARK} strokeWidth={3} strokeLinecap="round" />
       </g>
 
       <g className="body">
+        {/* Sitting body: cream sides and haunches, white chest and belly */}
         <path
-          d="M100 120 C142 120 154 150 152 178 C150 190 136 192 100 192 C64 192 50 190 48 178 C46 150 58 120 100 120 Z"
-          fill={ORANGE}
+          d="M100 118 C142 118 158 152 156 178 C154 190 140 193 100 193 C60 193 46 190 44 178 C42 152 58 118 100 118 Z"
+          fill={CREAM}
           stroke={OUTLINE}
           strokeWidth={SW}
           strokeLinejoin="round"
         />
         <path
-          d="M56 150 Q61 160 57 172 M144 150 Q139 160 143 172 M68 128 Q73 134 70 142"
-          fill="none"
-          stroke={STRIPE}
-          strokeWidth={4}
-          strokeLinecap="round"
+          d="M100 124 C122 124 130 150 128 176 C127 188 116 192 100 192 C84 192 73 188 72 176 C70 150 78 124 100 124 Z"
+          fill={WHITE}
         />
-        <g className="apron">
-          <path
-            d="M76 136 Q100 130 124 136 L128 184 Q100 192 72 184 Z"
-            fill={APRON}
-            stroke={OUTLINE}
-            strokeWidth={2.5}
-            strokeLinejoin="round"
-          />
-          <path d="M100 146 V178" stroke={WHEAT_STEM} strokeWidth={2.5} strokeLinecap="round" />
-          <g fill={WHEAT}>
-            <ellipse cx={100} cy={147} rx={2.6} ry={4.5} />
-            <ellipse cx={96.5} cy={156} rx={2.6} ry={4.5} transform="rotate(-30 96.5 156)" />
-            <ellipse cx={103.5} cy={156} rx={2.6} ry={4.5} transform="rotate(30 103.5 156)" />
-            <ellipse cx={96.5} cy={164} rx={2.6} ry={4.5} transform="rotate(-30 96.5 164)" />
-            <ellipse cx={103.5} cy={164} rx={2.6} ry={4.5} transform="rotate(30 103.5 164)" />
-            <ellipse cx={96.5} cy={172} rx={2.6} ry={4.5} transform="rotate(-30 96.5 172)" />
-            <ellipse cx={103.5} cy={172} rx={2.6} ry={4.5} transform="rotate(30 103.5 172)" />
-          </g>
-        </g>
-        <g fill="#FFF6E9">
-          <circle cx={56} cy={164} r={1.6} />
-          <circle cx={62} cy={176} r={1.4} />
-          <circle cx={142} cy={160} r={1.6} />
-        </g>
+        <path d="M54 160 Q60 170 56 182 M146 160 Q140 170 144 182" fill="none" stroke={CREAM_DARK} strokeWidth={3} strokeLinecap="round" />
+        <path d="M76 146 V184 M124 146 V184" fill="none" stroke={WHITE_SHADE} strokeWidth={2} strokeLinecap="round" />
       </g>
 
       <g className="dough">
-        <ellipse cx={100} cy={180} rx={32} ry={13} fill={DOUGH} stroke={OUTLINE} strokeWidth={SW} />
+        <ellipse cx={100} cy={182} rx={34} ry={12} fill={DOUGH} stroke={OUTLINE} strokeWidth={SW} />
       </g>
 
-      <g className="paws" fill={APRON} stroke={OUTLINE} strokeWidth={SW}>
-        <ellipse className="paw paw-l" cx={82} cy={186} rx={12} ry={8} />
-        <ellipse className="paw paw-r" cx={118} cy={186} rx={12} ry={8} />
+      <g className="paws" fill={WHITE} stroke={OUTLINE} strokeWidth={SW}>
+        <ellipse className="paw paw-l" cx={82} cy={187} rx={13} ry={8} />
+        <ellipse className="paw paw-r" cx={118} cy={187} rx={13} ry={8} />
       </g>
 
       <HeadArt />
 
       <g className="bubble">
-        <path d="M162 66 L152 80 L170 70 Z" fill={TOQUE} stroke={OUTLINE} strokeWidth={2.5} strokeLinejoin="round" />
-        <ellipse cx={176} cy={56} rx={18} ry={14} fill={TOQUE} stroke={OUTLINE} strokeWidth={2.5} />
-        <circle className="bubble-dot" cx={168} cy={56} r={2.6} fill={OUTLINE} />
-        <circle className="bubble-dot" cx={176} cy={56} r={2.6} fill={OUTLINE} />
-        <circle className="bubble-dot" cx={184} cy={56} r={2.6} fill={OUTLINE} />
+        <path d="M164 60 L156 74 L172 64 Z" fill={TOQUE} stroke={OUTLINE} strokeWidth={2.5} strokeLinejoin="round" />
+        <ellipse cx={178} cy={50} rx={18} ry={14} fill={TOQUE} stroke={OUTLINE} strokeWidth={2.5} />
+        <circle className="bubble-dot" cx={170} cy={50} r={2.6} fill={OUTLINE} />
+        <circle className="bubble-dot" cx={178} cy={50} r={2.6} fill={OUTLINE} />
+        <circle className="bubble-dot" cx={186} cy={50} r={2.6} fill={OUTLINE} />
       </g>
 
       <g className="confetti" transform="translate(100 60)">
@@ -298,7 +284,7 @@ export function HiivaIcon({ size = 512 }: { size?: number }) {
   return (
     <svg className="hiiva hiiva--icon" viewBox="0 0 200 200" width={size} height={size} role="img" aria-label="Leipuri Hiiva">
       <circle cx={100} cy={100} r={100} fill="#F4C34D" />
-      <g transform="translate(100 100) scale(1.1) translate(-100 -71)">
+      <g transform="translate(100 100) scale(1.05) translate(-100 -78)">
         <HeadArt />
       </g>
     </svg>
