@@ -24,7 +24,7 @@ export interface StoreValue {
   storageProblem: StorageProblem; // null when storage works
   storageOk: boolean; // storageProblem === null, kept for older callers
   saveRecipe(recipe: Recipe): void; // insert or replace by id in user.recipes; sets updatedAt (and createdAt if new)
-  deleteRecipe(id: string): void; // removes the user copy; a built-in with this id is hidden
+  deleteRecipe(id: string): void; // removes the user copy; a built-in with this id is hidden for good
   addIngredient(item: CatalogItem, pairsWith: string[]): void;
   exportJson(): string;
   importJson(text: string): string | null; // returns a Finnish error message, or null on success
@@ -281,12 +281,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const result = parseUserData(parsed);
     if (!result.ok) return result.error;
     const data = result.data;
-    apply(() => data, true);
+    // A deleted built-in recipe stays deleted, even when the backup is older than the delete.
+    apply((prev) => ({ ...data, hiddenBuiltins: [...new Set([...prev.hiddenBuiltins, ...data.hiddenBuiltins])] }), true);
     return null;
   }
 
+  // Removes the baker's own data. Deleted built-in recipes stay deleted, like deleted own recipes.
   function resetAll() {
-    apply(() => EMPTY_USER, true);
+    apply((prev) => ({ ...EMPTY_USER, hiddenBuiltins: prev.hiddenBuiltins }), true);
   }
 
   const value = useMemo<StoreValue>(

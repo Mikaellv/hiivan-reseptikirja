@@ -105,7 +105,7 @@ export default function Settings() {
             <strong>Android:</strong> avaa sivu Chromella ja valitse Asenna sovellus.
           </li>
           <li>
-            <strong>Tietokone:</strong> avaa index.html ladatusta kansiosta selaimella.
+            <strong>Tietokone:</strong> avaa Hiivan-reseptikirja.html selaimella.
           </li>
         </ul>
       </section>
@@ -149,6 +149,7 @@ export default function Settings() {
           className="btn-danger-soft btn-block"
           onConfirm={removeAll}
         />
+        <p className="muted small">Poistaa omat reseptit, ainekset ja yhdistelmät. Poistetut valmiit reseptit eivät palaa.</p>
         {resetMsg ? <p className="muted small">Omat tiedot on poistettu.</p> : null}
       </section>
     </div>
