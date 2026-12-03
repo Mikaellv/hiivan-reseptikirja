@@ -13,7 +13,7 @@ function inlineIntoHtml(): Plugin {
     generateBundle(_options, bundle) {
       const html = Object.values(bundle).find((f) => f.type === "asset" && f.fileName === "index.html");
       if (!html || html.type !== "asset") return;
-      let source = String(html.source);
+      let source = String(html.source).replace(/<!--source-note-->[\s\S]*?<!--\/source-note-->/, "");
       for (const [name, file] of Object.entries(bundle)) {
         if (file.type === "chunk" && file.isEntry) {
           const code = file.code.replace(/<\/script/gi, "<\\/script");
