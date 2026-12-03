@@ -2,6 +2,7 @@ import { useState, type ChangeEvent } from "react";
 import ConfirmButton from "../components/ConfirmButton";
 import { BUILTIN_RECIPES } from "../data/recipes";
 import { APP_VERSION } from "../lib/constants";
+import { Link } from "../lib/router";
 import { useStore } from "../lib/store";
 
 function localDate(date: Date): string {
@@ -10,7 +11,7 @@ function localDate(date: Date): string {
 }
 
 export default function Settings() {
-  const { user, storageProblem, exportJson, importJson, resetAll } = useStore();
+  const { user, storageProblem, exportJson, importJson, resetAll, folders, trash } = useStore();
   const [importMsg, setImportMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [resetMsg, setResetMsg] = useState(false);
 
@@ -136,6 +137,14 @@ export default function Settings() {
             <dd>{user.pairs.length}</dd>
           </div>
           <div>
+            <dt>Kansiot</dt>
+            <dd>{folders.length}</dd>
+          </div>
+          <div>
+            <dt>Poistetut</dt>
+            <dd>{trash.length > 0 ? <Link to="/poistetut">{trash.length}</Link> : trash.length}</dd>
+          </div>
+          <div>
             <dt>Versio</dt>
             <dd>{APP_VERSION}</dd>
           </div>
@@ -149,7 +158,10 @@ export default function Settings() {
           className="btn-danger-soft btn-block"
           onConfirm={removeAll}
         />
-        <p className="muted small">Poistaa omat reseptit, ainekset ja yhdistelmät. Poistetut valmiit reseptit eivät palaa.</p>
+        <p className="muted small">
+          Poistaa omat reseptit, kansiot, ainekset, yhdistelmät ja poistettujen listan. Poistetut valmiit reseptit eivät
+          palaa.
+        </p>
         {resetMsg ? <p className="muted small">Omat tiedot on poistettu.</p> : null}
       </section>
     </div>

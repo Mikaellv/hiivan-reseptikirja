@@ -52,6 +52,23 @@ export interface CatalogItem {
   staple?: boolean; // basics like flour, sugar and salt are left out of flavour suggestions
 }
 
+/** A deleted recipe that can still be restored. */
+export interface TrashItem {
+  id: string; // the recipe id
+  title: string; // shown in the list
+  deletedAt: string; // ISO
+  recipe: Recipe | null; // the baker's own data for it (own recipe or edited copy of a built-in); null for an unedited built-in
+}
+
+/** A folder the baker made. */
+export interface Folder {
+  id: string;
+  name: string;
+  owner: string; // who made the folder, typed in by the baker
+  recipeIds: string[]; // order of adding; ids may point to deleted recipes, those are not shown
+  createdAt: string; // ISO
+}
+
 /** Everything the baker has added. The built-in data is never written to storage. */
 export interface UserData {
   version: 1;
@@ -59,4 +76,7 @@ export interface UserData {
   hiddenBuiltins: string[]; // ids of built-in recipes the baker deleted
   ingredients: CatalogItem[]; // ingredients the baker added
   pairs: [string, string][]; // pairings the baker gave, canonical names
+  trash: TrashItem[]; // deleted recipes, newest first
+  folders: Folder[];
+  lastOwner: string; // the name last typed as folder owner, used to prefill the next one
 }

@@ -44,8 +44,14 @@ export default function RecipeView({ id }: { id: string }) {
   return <RecipeDetail key={recipe.id} recipe={recipe} />;
 }
 
+const folderCollator = new Intl.Collator("fi");
+
 function RecipeDetail({ recipe }: { recipe: Recipe }) {
-  const { catalog, graph, saveRecipe, deleteRecipe } = useStore();
+  const { catalog, graph, saveRecipe, deleteRecipe, folders, toggleInFolder } = useStore();
+  const sortedFolders = useMemo(
+    () => [...folders].sort((a, b) => folderCollator.compare(a.name, b.name)),
+    [folders],
+  );
 
   const base = servingsCount(recipe); // pieces in the recipe, e.g. 24 from "24 kpl"
   const flourBase = flourTotal(recipe.ingredients);
@@ -233,6 +239,32 @@ function RecipeDetail({ recipe }: { recipe: Recipe }) {
         </section>
       ) : null}
 
+      <section className="card">
+        <h2>Kansiot</h2>
+        {sortedFolders.length > 0 ? (
+          <div className="chips">
+            {sortedFolders.map((folder) => {
+              const on = folder.recipeIds.includes(recipe.id);
+              return (
+                <button
+                  key={folder.id}
+                  type="button"
+                  className={`chip${on ? " is-on" : ""}`}
+                  aria-pressed={on}
+                  onClick={() => toggleInFolder(folder.id, recipe.id)}
+                >
+                  {folder.name}
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="muted small">
+            Ei kansioita. <Link to="/reseptit">Tee kansio</Link>
+          </p>
+        )}
+      </section>
+
       <div className="button-row">
         <Link to={`/muokkaa/${recipe.id}`} className="btn btn-primary">
           Muokkaa
@@ -245,7 +277,7 @@ function RecipeDetail({ recipe }: { recipe: Recipe }) {
       <section className="danger-zone">
         <ConfirmButton
           label="Poista resepti"
-          confirmLabel="Vahvista: poista"
+          confirmLabel="Vahvista: siirrä poistettuihin"
           className="btn-danger-soft btn-block"
           onConfirm={removeRecipe}
         />

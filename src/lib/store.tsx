@@ -1,6 +1,6 @@
 // The baker's own data, kept in localStorage. Built-in data is never written to storage.
 import { createContext, useContext, useMemo, useRef, useState, type ReactNode } from "react";
-import type { CatalogItem, Ingredient, Recipe, UserData } from "../types";
+import type { CatalogItem, Folder, Ingredient, Recipe, TrashItem, UserData } from "../types";
 import { BUILTIN_CATALOG, BUILTIN_PAIRS, FAMILY_LABELS } from "../data/ingredients";
 import { BUILTIN_RECIPES } from "../data/recipes";
 import { buildCatalog, buildGraph, type Catalog, type Graph } from "./graph";
@@ -24,7 +24,16 @@ export interface StoreValue {
   storageProblem: StorageProblem; // null when storage works
   storageOk: boolean; // storageProblem === null, kept for older callers
   saveRecipe(recipe: Recipe): void; // insert or replace by id in user.recipes; sets updatedAt (and createdAt if new)
-  deleteRecipe(id: string): void; // removes the user copy; a built-in with this id is hidden for good
+  trash: TrashItem[]; // deleted recipes, newest first (same as user.trash)
+  folders: Folder[]; // the baker's folders (same as user.folders)
+  deleteRecipe(id: string): void; // moves the recipe to the trash; a built-in with this id is hidden until restored
+  restoreRecipe(id: string): void; // puts a trashed recipe back (and un-hides a built-in)
+  purgeRecipe(id: string): void; // removes a trashed recipe for good; a built-in stays hidden
+  emptyTrash(): void; // purges every trashed recipe
+  createFolder(name: string, owner: string): string; // makes a folder and returns its id
+  updateFolder(id: string, name: string, owner: string): void; // renames a folder or changes its owner
+  deleteFolder(id: string): void; // removes the folder only, not its recipes
+  toggleInFolder(folderId: string, recipeId: string): void; // adds the recipe to the folder, or removes it if already there
   addIngredient(item: CatalogItem, pairsWith: string[]): void;
   exportJson(): string;
   importJson(text: string): string | null; // returns a Finnish error message, or null on success
@@ -32,7 +41,16 @@ export interface StoreValue {
   // Every mutator builds the next state from the latest state (a ref), so calls in the same tick do not drop writes.
 }
 
-const EMPTY_USER: UserData = { version: 1, recipes: [], hiddenBuiltins: [], ingredients: [], pairs: [] };
+const EMPTY_USER: UserData = {
+  version: 1,
+  recipes: [],
+  hiddenBuiltins: [],
+  ingredients: [],
+  pairs: [],
+  trash: [],
+  folders: [],
+  lastOwner: "",
+};
 
 type Parsed = { ok: true; data: UserData } | { ok: false; error: string };
 
@@ -79,6 +97,17 @@ function normalizeRecipe(raw: Record<string, unknown>): Recipe {
   };
 }
 
+/** The minimum a recipe needs to be read from a backup or storage. */
+function isRecipeLike(rec: Record<string, unknown>): boolean {
+  return (
+    typeof rec.id === "string" &&
+    rec.id.trim() !== "" &&
+    typeof rec.title === "string" &&
+    Array.isArray(rec.ingredients) &&
+    Array.isArray(rec.steps)
+  );
+}
+
 /** Checks and normalises a parsed backup. Only version 1 with the four array fields is accepted. */
 export function parseUserData(value: unknown): Parsed {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
@@ -94,17 +123,54 @@ export function parseUserData(value: unknown): Parsed {
   for (const r of v.recipes) {
     if (!r || typeof r !== "object") return { ok: false, error: "Varmuuskopion reseptit ovat virheellisiä." };
     const rec = r as Record<string, unknown>;
-    const valid =
-      typeof rec.id === "string" &&
-      rec.id.trim() !== "" &&
-      typeof rec.title === "string" &&
-      Array.isArray(rec.ingredients) &&
-      Array.isArray(rec.steps);
-    if (!valid) return { ok: false, error: "Varmuuskopion reseptit ovat virheellisiä." };
+    if (!isRecipeLike(rec)) return { ok: false, error: "Varmuuskopion reseptit ovat virheellisiä." };
     const recipe = normalizeRecipe(rec);
     recipeById.set(recipe.id, recipe);
   }
   const recipes = [...recipeById.values()];
+  // Older backups have no trash, folders or lastOwner. Bad items are skipped, not treated as a failed import.
+  const trashById = new Map<string, TrashItem>();
+  if (Array.isArray(v.trash)) {
+    for (const item of v.trash) {
+      if (!item || typeof item !== "object") continue;
+      const t = item as Record<string, unknown>;
+      if (typeof t.id !== "string" || t.id.trim() === "") continue;
+      if (typeof t.title !== "string" || typeof t.deletedAt !== "string") continue;
+      let recipe: Recipe | null = null;
+      if (t.recipe !== null) {
+        if (!t.recipe || typeof t.recipe !== "object") continue;
+        const rec = t.recipe as Record<string, unknown>;
+        if (!isRecipeLike(rec)) continue;
+        // The trash row is keyed by the item id, so the recipe must carry the same id.
+        recipe = { ...normalizeRecipe(rec), id: t.id };
+      } else if (!BUILTIN_IDS.has(t.id)) {
+        // Only a built-in can be trashed without its own data; anything else has nothing to restore.
+        continue;
+      }
+      trashById.set(t.id, { id: t.id, title: t.title, deletedAt: t.deletedAt, recipe });
+    }
+  }
+  // Same id twice: the last one wins.
+  const folderById = new Map<string, Folder>();
+  if (Array.isArray(v.folders)) {
+    const now = new Date().toISOString();
+    for (const item of v.folders) {
+      if (!item || typeof item !== "object") continue;
+      const f = item as Record<string, unknown>;
+      if (typeof f.id !== "string" || typeof f.name !== "string" || typeof f.owner !== "string") continue;
+      const id = f.id.trim();
+      const name = f.name.trim();
+      if (id === "" || name === "") continue;
+      folderById.set(id, {
+        id,
+        name,
+        owner: f.owner,
+        recipeIds: strList(f.recipeIds),
+        createdAt: str(f.createdAt, now),
+      });
+    }
+  }
+  const folders = [...folderById.values()];
   const ingredients: CatalogItem[] = [];
   for (const item of v.ingredients) {
     if (!item || typeof item !== "object") continue;
@@ -131,6 +197,9 @@ export function parseUserData(value: unknown): Parsed {
       hiddenBuiltins: strList(v.hiddenBuiltins),
       ingredients,
       pairs,
+      trash: [...trashById.values()],
+      folders,
+      lastOwner: str(v.lastOwner),
     },
   };
 }
@@ -236,15 +305,98 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   }
 
+  // Deleting only moves the recipe to the trash, so the baker can restore it.
   function deleteRecipe(id: string) {
     apply((prev) => {
+      const copy = prev.recipes.find((r) => r.id === id) ?? null;
+      const title = copy?.title ?? BUILTIN_RECIPES.find((r) => r.id === id)?.title;
+      if (title === undefined) return prev;
       const hide = BUILTIN_IDS.has(id) && !prev.hiddenBuiltins.includes(id);
+      const item: TrashItem = { id, title, deletedAt: new Date().toISOString(), recipe: copy };
       return {
         ...prev,
         recipes: prev.recipes.filter((r) => r.id !== id),
         hiddenBuiltins: hide ? [...prev.hiddenBuiltins, id] : prev.hiddenBuiltins,
+        trash: [item, ...prev.trash.filter((t) => t.id !== id)],
       };
     });
+  }
+
+  function restoreRecipe(id: string) {
+    apply((prev) => {
+      const item = prev.trash.find((t) => t.id === id);
+      if (!item) return prev;
+      return {
+        ...prev,
+        trash: prev.trash.filter((t) => t.id !== id),
+        hiddenBuiltins: prev.hiddenBuiltins.filter((h) => h !== id),
+        recipes: item.recipe ? [...prev.recipes.filter((r) => r.id !== id), item.recipe] : prev.recipes,
+      };
+    });
+  }
+
+  // Folders keep the id of a purged recipe out of their lists, so no stale ids pile up.
+  function purgeRecipe(id: string) {
+    apply((prev) => ({
+      ...prev,
+      trash: prev.trash.filter((t) => t.id !== id),
+      folders: prev.folders.map((f) => ({ ...f, recipeIds: f.recipeIds.filter((r) => r !== id) })),
+    }));
+  }
+
+  function emptyTrash() {
+    apply((prev) => {
+      const gone = new Set(prev.trash.map((t) => t.id));
+      return {
+        ...prev,
+        trash: [],
+        folders: prev.folders.map((f) => ({ ...f, recipeIds: f.recipeIds.filter((r) => !gone.has(r)) })),
+      };
+    });
+  }
+
+  function createFolder(name: string, owner: string): string {
+    const id = newId();
+    const trimmedOwner = owner.trim();
+    apply((prev) => {
+      const folder: Folder = {
+        id,
+        name: name.trim(),
+        owner: trimmedOwner,
+        recipeIds: [],
+        createdAt: new Date().toISOString(),
+      };
+      return {
+        ...prev,
+        folders: [...prev.folders, folder],
+        lastOwner: trimmedOwner !== "" ? trimmedOwner : prev.lastOwner,
+      };
+    });
+    return id;
+  }
+
+  function updateFolder(id: string, name: string, owner: string) {
+    const trimmedOwner = owner.trim();
+    apply((prev) => ({
+      ...prev,
+      folders: prev.folders.map((f) => (f.id === id ? { ...f, name: name.trim(), owner: trimmedOwner } : f)),
+      lastOwner: trimmedOwner !== "" ? trimmedOwner : prev.lastOwner,
+    }));
+  }
+
+  function deleteFolder(id: string) {
+    apply((prev) => ({ ...prev, folders: prev.folders.filter((f) => f.id !== id) }));
+  }
+
+  function toggleInFolder(folderId: string, recipeId: string) {
+    apply((prev) => ({
+      ...prev,
+      folders: prev.folders.map((f) => {
+        if (f.id !== folderId) return f;
+        const has = f.recipeIds.includes(recipeId);
+        return { ...f, recipeIds: has ? f.recipeIds.filter((r) => r !== recipeId) : [...f.recipeIds, recipeId] };
+      }),
+    }));
   }
 
   function addIngredient(item: CatalogItem, pairsWith: string[]) {
@@ -282,7 +434,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!result.ok) return result.error;
     const data = result.data;
     // A deleted built-in recipe stays deleted, even when the backup is older than the delete.
-    apply((prev) => ({ ...data, hiddenBuiltins: [...new Set([...prev.hiddenBuiltins, ...data.hiddenBuiltins])] }), true);
+    // Trash from this device stays too, unless the backup has the same recipe, so a built-in deleted here can still be restored.
+    apply((prev) => {
+      const inBackupTrash = new Set(data.trash.map((t) => t.id));
+      const inBackupRecipes = new Set(data.recipes.map((r) => r.id));
+      const keptTrash = prev.trash.filter((t) => !inBackupTrash.has(t.id) && !inBackupRecipes.has(t.id));
+      return {
+        ...data,
+        hiddenBuiltins: [...new Set([...prev.hiddenBuiltins, ...data.hiddenBuiltins])],
+        trash: [...data.trash, ...keptTrash],
+        // An older backup has no name here, so keep the one this device already has.
+        lastOwner: data.lastOwner !== "" ? data.lastOwner : prev.lastOwner,
+      };
+    }, true);
     return null;
   }
 
@@ -301,7 +465,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       storageProblem,
       storageOk: storageProblem === null,
       saveRecipe,
+      trash: user.trash,
+      folders: user.folders,
       deleteRecipe,
+      restoreRecipe,
+      purgeRecipe,
+      emptyTrash,
+      createFolder,
+      updateFolder,
+      deleteFolder,
+      toggleInFolder,
       addIngredient,
       exportJson,
       importJson,

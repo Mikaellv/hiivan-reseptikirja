@@ -87,3 +87,28 @@
     min-height: 44px;
   }
 }
+
+/* Folders and trash: the section on the recipe list, the folder cards, and the trash rows. */
+.folders {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.folder-list,
+.trash-list {
+  display: grid;
+  gap: 12px;
+}
+
+.folder-card {
+  color: var(--text-strong);
+  text-decoration: none;
+  gap: 4px;
+}
+
+.folder-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
